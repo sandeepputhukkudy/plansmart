@@ -710,6 +710,8 @@
   <meta property="og:title" content="PlanSmart — SEBI Registered Investment Adviser in India" />
   <meta property="og:description" content="Fee-only financial planning for one simple flat fee. Plan Smart. Invest Smart. Live Smart." />
   <meta property="og:image" content="https://goplansmart.com/logo.png" />
+  <style>/* Netlify free plan shows its badge bottom-right: keep the floating button clear of it */
+    .floating-cta { bottom: 72px !important; }</style>
 </head>
 <body>
 
@@ -1249,7 +1251,8 @@
           <p>Curious what you will actually receive? Enter your email and we will send a sample PlanSmart financial plan straight to your inbox.</p>
         </div>
       </div>
-      <form class="sample__form" id="sampleForm" novalidate>
+      <form class="sample__form" id="sampleForm" name="sample-plan" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
+        <input type="hidden" name="form-name" value="sample-plan" />
         <label class="sr-only" for="spName">Your name (optional)</label>
         <input id="spName" name="name" type="text" placeholder="Your name (optional)" autocomplete="name" maxlength="80" />
         <label class="sr-only" for="spEmail">Email address</label>
@@ -1401,7 +1404,9 @@
     </div>
     <div class="form rv" style="--d:.1s">
       <h4>Book Your Free Discovery Call</h4>
-      <form id="enquiryForm" onsubmit="handleSubmit(event)">
+      <form id="enquiryForm" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleSubmit(event)">
+        <input type="hidden" name="form-name" value="enquiry" />
+        <p hidden><label>Leave empty <input name="bot-field" /></label></p>
         <div class="form-row">
           <div class="form-group"><label for="fFirst">First Name</label><input id="fFirst" name="first" type="text" placeholder="First Name" autocomplete="given-name" required /></div>
           <div class="form-group"><label for="fLast">Last Name</label><input id="fLast" name="last" type="text" placeholder="Last Name" autocomplete="family-name" required /></div>
@@ -1533,11 +1538,10 @@
     document.getElementById('formWa').href = wa;
     document.getElementById('formMail').href = mail;
     document.getElementById('formDone').hidden = false;
-    /* email a copy of the enquiry (does not block WhatsApp opening) */
+    /* keep a copy of the enquiry in Netlify Forms (does not block WhatsApp opening) */
     try {
-      var data = {}; new FormData(f).forEach(function(v, k) { data[k] = v; });
-      data.access_key = 'YOUR_ACCESS_KEY_HERE'; data.subject = 'New enquiry from goplansmart.com'; data.from_name = 'PlanSmart website';
-      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(f)).toString() });
     } catch (err) {}
     var btn = f.querySelector('button[type=submit]');
     btn.textContent = 'Message ready ✓';
@@ -1734,7 +1738,7 @@
     document.addEventListener('visibilitychange', loop);
   })();
 
-  /* Sample plan: Web3Forms emails the request to PlanSmart, who send the PDF */
+  /* Sample plan: saved by Netlify Forms (you get an email alert and send the PDF) */
   (function() {
     var form = document.getElementById('sampleForm');
     if (!form) return;
@@ -1745,13 +1749,11 @@
       var email = form.elements.email.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show('Please enter a valid email address.', false); form.elements.email.focus(); return; }
       btn.disabled = true; btn.textContent = 'Sending…'; show('', true);
-      var payload = { access_key: 'YOUR_ACCESS_KEY_HERE', subject: 'Sample plan requested on goplansmart.com', from_name: 'PlanSmart website',
-        email: email, name: form.elements.name.value.trim() || '(not given)', message: 'Please email the sample plan to ' + email,
-        botcheck: form.elements.website.value };
-      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
-        .then(function(r) { return r.json().catch(function() { return { success: false }; }); })
+      var body = new URLSearchParams({ 'form-name': 'sample-plan', email: email, name: form.elements.name.value.trim(), website: form.elements.website.value });
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+        .then(function(r) { return { ok: r.ok }; })
         .then(function(d) {
-          if (d && d.success) {
+          if (d && d.ok) {
             show('Thank you! We will email the sample plan to ' + email + ' shortly.', true);
             form.reset(); btn.textContent = 'Sent ✓';
           } else {
