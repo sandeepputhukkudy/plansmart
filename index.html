@@ -710,8 +710,7 @@
   <meta property="og:title" content="PlanSmart — SEBI Registered Investment Adviser in India" />
   <meta property="og:description" content="Fee-only financial planning for one simple flat fee. Plan Smart. Invest Smart. Live Smart." />
   <meta property="og:image" content="https://goplansmart.com/logo.png" />
-  <style>/* Netlify free plan shows its badge bottom-right: keep the floating button clear of it */
-    .floating-cta { bottom: 72px !important; }</style>
+  <script>window.PS_ENDPOINT = "https://script.google.com/macros/s/AKfycby1B7v8cIAtIJpPOGUaD_1qii7vB5HIFb1iY6uhjpCm5viNBsCCQONh_H13owSpoL0o/exec";</script>
 </head>
 <body>
 
@@ -1248,13 +1247,12 @@
         <div class="sample__ic">📄</div>
         <div>
           <h3>See a sample plan before you decide</h3>
-          <p>Curious what you will actually receive? Enter your email and we will send a sample PlanSmart financial plan straight to your inbox.</p>
+          <p>Curious what you will actually receive? Enter your name and email and we will send a sample PlanSmart financial plan straight to your inbox.</p>
         </div>
       </div>
-      <form class="sample__form" id="sampleForm" name="sample-plan" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
-        <input type="hidden" name="form-name" value="sample-plan" />
-        <label class="sr-only" for="spName">Your name (optional)</label>
-        <input id="spName" name="name" type="text" placeholder="Your name (optional)" autocomplete="name" maxlength="80" />
+      <form class="sample__form" id="sampleForm" novalidate>
+        <label class="sr-only" for="spName">Your name</label>
+        <input id="spName" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="80" required />
         <label class="sr-only" for="spEmail">Email address</label>
         <input id="spEmail" name="email" type="email" placeholder="Your email address" autocomplete="email" required />
         <input class="sample__hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -1404,9 +1402,7 @@
     </div>
     <div class="form rv" style="--d:.1s">
       <h4>Book Your Free Discovery Call</h4>
-      <form id="enquiryForm" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleSubmit(event)">
-        <input type="hidden" name="form-name" value="enquiry" />
-        <p hidden><label>Leave empty <input name="bot-field" /></label></p>
+      <form id="enquiryForm" onsubmit="handleSubmit(event)">
         <div class="form-row">
           <div class="form-group"><label for="fFirst">First Name</label><input id="fFirst" name="first" type="text" placeholder="First Name" autocomplete="given-name" required /></div>
           <div class="form-group"><label for="fLast">Last Name</label><input id="fLast" name="last" type="text" placeholder="Last Name" autocomplete="family-name" required /></div>
@@ -1428,9 +1424,9 @@
         <button type="submit" class="btn btn--crimson">Send Message &amp; Book Call →</button>
         <p class="form-note">🔒 Your information is 100% confidential and never shared. <a href="#" onclick="openLegal('privacyModal');return false;">Privacy Policy</a></p>
         <div class="form-done" id="formDone" hidden>
-          <strong>Almost done — your message is ready in WhatsApp.</strong>
-          <span>Just press send there and we will get back to you within one business day.</span>
-          <span class="form-done__links"><a id="formWa" href="#" target="_blank" rel="noopener">Open WhatsApp again</a> · <a id="formMail" href="#">Send by email instead</a></span>
+          <strong>Thank you — your request has been received.</strong>
+          <span>We will contact you within one business day.</span>
+          <span class="form-done__links"><a id="formWa" href="#" target="_blank" rel="noopener">Message us on WhatsApp</a> · <a id="formMail" href="#">Email us</a></span>
         </div>
       </form>
     </div>
@@ -1479,11 +1475,11 @@
       </div>
     </div>
     <div class="footer__reg">
-      <p class="footer__reg-ids"><span><b>Name of Advisor:</b> PLANSMART INVESTMENT ADVISORS</span><span><b>SEBI Registration Number:</b> INA0000XXXXX</span><span><b>Registration Type:</b> Individual</span></p>
+      <p class="footer__reg-ids"><span><b>Name of Advisor:</b> PLANSMART INVESTMENT ADVISORY</span><span><b>SEBI Registration Number:</b> INA0000XXXXX</span><span><b>Registration Type:</b> Individual</span></p>
       <p>Registration granted by SEBI, membership of BSE Administration and Supervision Limited (BASL) and certification from National Institute of Securities Markets (NISM) in no way guarantee performance of the Investment Adviser or provide any assurance of returns to investors. Investment in securities market are subject to market risks. Read all the related documents carefully before investing.</p>
     </div>
     <div class="footer__bottom">
-      <div>&#169; 2026 PlanSmart Investment Advisors. All rights reserved.</div>
+      <div>&#169; 2026 PlanSmart Investment Advisory. All rights reserved.</div>
       <div class="footer__social">
         <a href="#" title="LinkedIn">in</a>
         <a href="#" title="Twitter">&#120143;</a>
@@ -1537,16 +1533,25 @@
     var mail = 'mailto:' + PS_EMAIL + '?subject=' + encodeURIComponent('Discovery call request — ' + v('first') + ' ' + v('last')) + '&body=' + encodeURIComponent(text);
     document.getElementById('formWa').href = wa;
     document.getElementById('formMail').href = mail;
-    document.getElementById('formDone').hidden = false;
-    /* keep a copy of the enquiry in Netlify Forms (does not block WhatsApp opening) */
-    try {
-      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(f)).toString() });
-    } catch (err) {}
+    var done = document.getElementById('formDone'), title = done.querySelector('strong'), note = done.querySelector('span');
     var btn = f.querySelector('button[type=submit]');
-    btn.textContent = 'Message ready ✓';
-    btn.style.background = '#2A9D52';
-    window.open(wa, '_blank', 'noopener');
+    function ok() {
+      title.textContent = 'Thank you — your request has been received.';
+      note.textContent = 'We have emailed you a confirmation and will contact you within one business day.';
+      done.hidden = false; btn.disabled = false; btn.textContent = 'Request sent ✓'; btn.style.background = '#2A9D52';
+    }
+    function fail() {
+      title.textContent = 'We could not send your request just now.';
+      note.textContent = 'Please message us on WhatsApp or email below, and we will get back to you.';
+      done.hidden = false; btn.disabled = false; btn.textContent = 'Send Message & Book Call →';
+    }
+    if (!window.PS_ENDPOINT) { done.hidden = false; btn.textContent = 'Message ready ✓'; btn.style.background = '#2A9D52'; window.open(wa, '_blank', 'noopener'); return; }
+    var data = {}; new FormData(f).forEach(function(val, key) { data[key] = val; });
+    data.kind = 'call'; btn.disabled = true; btn.textContent = 'Sending…';
+    fetch(window.PS_ENDPOINT, { method: 'POST', body: JSON.stringify(data) })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { if (d && d.ok) ok(); else fail(); })
+      .catch(fail);
   }
 
   /* Reveal + stagger on scroll */
@@ -1738,7 +1743,7 @@
     document.addEventListener('visibilitychange', loop);
   })();
 
-  /* Sample plan: saved by Netlify Forms (you get an email alert and send the PDF) */
+  /* Sample plan: a Google script logs the request and emails the PDF through Resend */
   (function() {
     var form = document.getElementById('sampleForm');
     if (!form) return;
@@ -1749,9 +1754,11 @@
       var email = form.elements.email.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show('Please enter a valid email address.', false); form.elements.email.focus(); return; }
       btn.disabled = true; btn.textContent = 'Sending…'; show('', true);
-      var body = new URLSearchParams({ 'form-name': 'sample-plan', email: email, name: form.elements.name.value.trim(), website: form.elements.website.value });
-      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
-        .then(function(r) { return { ok: r.ok }; })
+      if (!form.elements.name.value.trim()) { show('Please enter your name.', false); form.elements.name.focus(); return; }
+      if (!window.PS_ENDPOINT) { show('Please WhatsApp us on +91 99727 89333 and we will send the sample plan to you.', false); btn.disabled = false; btn.textContent = 'Email me the sample plan'; return; }
+      var payload = { kind: 'sample', name: form.elements.name.value.trim(), email: email, website: form.elements.website.value };
+      fetch(window.PS_ENDPOINT, { method: 'POST', body: JSON.stringify(payload) })
+        .then(function(r) { return r.json().catch(function() { return { ok: false }; }); })
         .then(function(d) {
           if (d && d.ok) {
             show('Thank you! We will email the sample plan to ' + email + ' shortly.', true);
@@ -1815,7 +1822,7 @@
       <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;color:#5A0D23;margin:0;">Regulatory Disclosures</h2>
     </div>
     <p style="font-size:13.5px;color:#444;line-height:1.75;margin-bottom:20px;text-align:justify;">
-      <strong style="color:#5A0D23;">PLANSMART INVESTMENT ADVISORS</strong> is a SEBI Registered Investment Adviser (INA000XXXXX). SEBI requires RIA's to disclose complaint status on their homepage. Pursuant to the same, please note:
+      <strong style="color:#5A0D23;">PLANSMART INVESTMENT ADVISORY</strong> is a SEBI Registered Investment Adviser (INA000XXXXX). SEBI requires RIA's to disclose complaint status on their homepage. Pursuant to the same, please note:
     </p>
     <table style="width:100%;border-collapse:collapse;font-size:13px;font-family:'Inter',sans-serif;">
       <thead>
@@ -1863,7 +1870,7 @@
     <!-- Registration Details -->
     <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;color:#5A0D23;margin-bottom:12px;border-bottom:1px solid #e0c9a0;padding-bottom:8px;">SEBI Registration Details</h3>
     <p style="font-size:13px;color:#444;line-height:1.9;margin-bottom:20px;">
-      <strong style="color:#5A0D23;">RIA Name:</strong> PLANSMART INVESTMENT ADVISORS &nbsp;|&nbsp;
+      <strong style="color:#5A0D23;">RIA Name:</strong> PLANSMART INVESTMENT ADVISORY &nbsp;|&nbsp;
       <strong style="color:#5A0D23;">RIA No:</strong> INA000XXXXX &nbsp;|&nbsp;
       <strong style="color:#5A0D23;">Reg. Type:</strong> Non-Individual &nbsp;|&nbsp;
       <strong style="color:#5A0D23;">Validity:</strong> Perpetual<br/>
@@ -2236,7 +2243,7 @@
     <p class="legal__lead">Planning your finances means trusting us with personal details. This policy explains, in plain language, what we collect, why we need it, and how we keep it safe.</p>
 
     <h3>1. Who we are</h3>
-    <p>PlanSmart Investment Advisors (“PlanSmart”, “we”, “us”) is a SEBI-registered Investment Adviser (Registration No. INA0000XXXXX). This policy covers information we receive through this website, through WhatsApp, email and phone, and during our advisory engagement with you.</p>
+    <p>PlanSmart Investment Advisory (“PlanSmart”, “we”, “us”) is a SEBI-registered Investment Adviser (Registration No. INA0000XXXXX). This policy covers information we receive through this website, through WhatsApp, email and phone, and during our advisory engagement with you.</p>
 
     <h3>2. Information we collect</h3>
     <p><strong>What you share with us:</strong> your name, phone number, email and city; identity and KYC details such as PAN and address proof; and the financial picture we need to plan well — income, expenses, assets, loans, insurance policies, family details, goals and your answers to our risk-profiling questions.</p>
@@ -2290,7 +2297,7 @@
     <p class="legal__lead">These terms set out the ground rules for using this website and for working with PlanSmart. By using the site or engaging our services, you agree to them.</p>
 
     <h3>1. What we offer</h3>
-    <p>PlanSmart Investment Advisors is a SEBI-registered Investment Adviser offering fee-only financial planning and investment advice. We do not sell, distribute or earn commissions on any financial product, and we do not manage or hold your money — you make and carry out every transaction yourself.</p>
+    <p>PlanSmart Investment Advisory is a SEBI-registered Investment Adviser offering fee-only financial planning and investment advice. We do not sell, distribute or earn commissions on any financial product, and we do not manage or hold your money — you make and carry out every transaction yourself.</p>
 
     <h3>2. Starting an engagement</h3>
     <p>Our advisory relationship begins once you have signed our advisory agreement and completed KYC, risk profiling and the compliance checks required by SEBI. If anything in these terms differs from your signed agreement, the agreement prevails.</p>
